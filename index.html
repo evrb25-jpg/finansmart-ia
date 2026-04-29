@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinanSmart IA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #101828, #1d2b64, #00c9a7);
+      min-height: 100vh;
+      color: white;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .hero h1 {
+      font-size: 46px;
+      margin-bottom: 15px;
+    }
+
+    .hero span {
+      color: #7cffcb;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #dbeafe;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(15px);
+      border-radius: 25px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+      color: #e0f2fe;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #7cffcb, #38bdf8);
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 30px rgba(124, 255, 203, 0.4);
+    }
+
+    .result {
+      margin-top: 30px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 22px;
+      padding: 25px;
+      display: none;
+    }
+
+    .result h2 {
+      color: #1d4ed8;
+      margin-bottom: 15px;
+    }
+
+    .score {
+      font-size: 42px;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .good {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .medium {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .bad {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .advice {
+      margin-top: 18px;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <section class="hero">
+      <h1>FinanSmart <span>IA</span></h1>
+      <p>Mini outil intelligent pour analyser ton équilibre financier mensuel</p>
+    </section>
+
+    <section class="card">
+      <h2>Analyse financière rapide</h2>
+      <p>Entre tes chiffres et obtiens un diagnostic automatique.</p>
+
+      <div class="grid">
+        <div>
+          <label>Revenus mensuels (€)</label>
+          <input id="revenus" type="number" placeholder="Ex: 1800">
+        </div>
+
+        <div>
+          <label>Loyer / logement (€)</label>
+          <input id="loyer" type="number" placeholder="Ex: 650">
+        </div>
+
+        <div>
+          <label>Courses / alimentation (€)</label>
+          <input id="courses" type="number" placeholder="Ex: 300">
+        </div>
+
+        <div>
+          <label>Transport (€)</label>
+          <input id="transport" type="number" placeholder="Ex: 90">
+        </div>
+
+        <div>
+          <label>Abonnements / téléphone (€)</label>
+          <input id="abonnements" type="number" placeholder="Ex: 60">
+        </div>
+
+        <div>
+          <label>Autres dépenses (€)</label>
+          <input id="autres" type="number" placeholder="Ex: 200">
+        </div>
+      </div>
+
+      <button onclick="analyserBudget()">Analyser avec IA</button>
+
+      <div id="resultat" class="result">
+        <h2>Diagnostic FinanSmart IA</h2>
+        <p>Dépenses totales :</p>
+        <div id="depensesTotal" class="score"></div>
+
+        <p>Reste disponible :</p>
+        <div id="reste" class="score"></div>
+
+        <div id="statut" class="tag"></div>
+
+        <div id="conseil" class="advice"></div>
+      </div>
+    </section>
+
+    <footer>
+      Projet web débutant — HTML, CSS & JavaScript | Créé par Emilyn Rodríguez Bello
+    </footer>
+
+  </div>
+
+  <script>
+    function analyserBudget() {
+      let revenus = Number(document.getElementById("revenus").value);
+      let loyer = Number(document.getElementById("loyer").value);
+      let courses = Number(document.getElementById("courses").value);
+      let transport = Number(document.getElementById("transport").value);
+      let abonnements = Number(document.getElementById("abonnements").value);
+      let autres = Number(document.getElementById("autres").value);
+
+      let depenses = loyer + courses + transport + abonnements + autres;
+      let reste = revenus - depenses;
+      let ratio = depenses / revenus;
+
+      let statut = document.getElementById("statut");
+      let conseil = document.getElementById("conseil");
+
+      document.getElementById("resultat").style.display = "block";
+      document.getElementById("depensesTotal").innerText = depenses + " €";
+      document.getElementById("reste").innerText = reste + " €";
+
+      statut.className = "tag";
+
+      if (revenus <= 0) {
+        statut.innerText = "Données insuffisantes";
+        statut.classList.add("bad");
+        conseil.innerHTML = "Entre un revenu mensuel valide pour obtenir une analyse.";
+        return;
+      }
+
+      if (ratio <= 0.65 && reste > 0) {
+        statut.innerText = "Situation stable";
+        statut.classList.add("good");
+        conseil.innerHTML =
+          "Ton budget semble équilibré. Conseil IA : garde une partie du reste disponible pour l’épargne, les urgences et les projets importants.";
+      } else if (ratio <= 0.9 && reste >= 0) {
+        statut.innerText = "Situation à surveiller";
+        statut.classList.add("medium");
+        conseil.innerHTML =
+          "Tes dépenses prennent une grande partie de tes revenus. Conseil IA : identifie les abonnements inutiles et fixe une limite pour les dépenses variables.";
+      } else {
+        statut.innerText = "Risque financier élevé";
+        statut.classList.add("bad");
+        conseil.innerHTML =
+          "Tes dépenses dépassent ou approchent trop tes revenus. Conseil IA : réduis les dépenses non essentielles et priorise logement, nourriture, transport et dettes.";
+      }
+    }
+  </script>
+</body>
+</html>
